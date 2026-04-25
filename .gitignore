@@ -1,0 +1,15 @@
+.env
+__pycache__/
+venv/
+.streamlit/
+temp_db/
+.DS_Store
+.ipynb_checkpoints/
+
+# Ignore text/md files except for these specific ones
+*.pdf
+*.txt
+*.md
+!README.md
+!requirements.txt
+

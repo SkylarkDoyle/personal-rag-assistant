@@ -1,0 +1,9 @@
+streamlit           # For building the web interface
+chromadb            # The local database for our text snippets
+openai              # The SDK we'll use to talk to OpenRouter
+langchain           # The "glue" that connects documents to the LLM
+langchain-openai    # LangChain's specific integration for OpenAI-style APIs
+langchain-community # LangChain's community packages
+langchain-chroma    # LangChain's + Chroma DB
+pypdf               # For reading and counting pages in PDFs
+python-dotenv       # For securely loading your API key from .env
