@@ -12,4 +12,5 @@ temp_db/
 *.md
 !README.md
 !requirements.txt
+!design-doc.txt
 

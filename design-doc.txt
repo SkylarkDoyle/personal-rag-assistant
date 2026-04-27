@@ -1,0 +1,8 @@
+Goal: I want to build a system where users can upload their own PDFs, markdown notes, text files(input)
+and chat with the system to retrieve information about the document they just uploaded(output).
+Problem: Retrieve specific info or context about information the system is not trained on.
+Constraints: It must respond in few seconds(max 10), must use an openAI models(free or paid)
+it must use chromaDB locally and streamlit for UI interface
+Done when: When the system is able to accurately retrieve and response with answers 
+based on the uploaded document and user query, and cite sources / pages
+
