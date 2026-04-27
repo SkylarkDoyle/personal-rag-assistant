@@ -12,7 +12,11 @@ load_dotenv()
 
 # Embedding model
 def get_embedding_model():
-    """Initialize the embedding model"""
+    """Initialize the embedding model
+    
+    Returns:
+        The embedding model object
+    """
     embedding_model = OpenAIEmbeddings(
         model="openai/text-embedding-3-small",
         base_url=os.getenv("OPENROUTER_BASE_URL"),
@@ -27,6 +31,17 @@ def get_embedding_model():
 
 
 def load_and_chunk_file(file: Path, chunk_size=1000, chunk_overlap=100):
+    """Loads a file document and chunks or splits document
+
+    Args: 
+        file: Path to the file to load.
+        chunk_size: Maximum size of chunks to return
+        chunk_overlap: Overlap in characters between chunks
+    
+    Returns:
+        List of split documents
+    """
+
     pages = []
     # load the file
     if file.suffix == ".pdf":
@@ -37,7 +52,7 @@ def load_and_chunk_file(file: Path, chunk_size=1000, chunk_overlap=100):
         text_loader = TextLoader(file_path=file, encoding="utf-8")
         pages = text_loader.load()
 
-    # Split to documents
+    # Split to individual documents
     doc_splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size, chunk_overlap=chunk_overlap
     )
@@ -45,26 +60,40 @@ def load_and_chunk_file(file: Path, chunk_size=1000, chunk_overlap=100):
 
 
 def ingest_to_vector_store(file_path: Path, persist_path: str):
-    """Ingest and stores the file chunks into the vector DB"""
-    # get the chunks
+    """Ingest and stores the file chunks into the vector DB
+    
+    Args:
+        file_path: Path to the file to load.
+        persist_path: Directory Path to save the vector DB
+
+    Returns:
+        Created Vectorstore instance
+    """
+    # Load the file and retrieves the file chunks
     chunks = load_and_chunk_file(file=file_path)
     # print(f"DEBUG: Found {len(chunks)} chunks. First chunk: {chunks}")
 
     if not chunks:
         raise ValueError("Document is empty or format not supported.")
 
-    # save the embeddings
-    stored_embeddings = Chroma.from_documents(
+    # Save the chunks in chromDB vector database with the target embedding model
+    vector_store = Chroma.from_documents(
         documents=chunks,
         embedding=get_embedding_model(),
         persist_directory=persist_path,
     )
 
-    return stored_embeddings
+    return vector_store
 
 
 def load_vector_store(persist_path):
-    """Load the vector embedding based on it persist path"""
+    """Load the vector embedding based on it persist path
+
+    Args:
+        persist_path: Directory Path to the stored vectorDB
+
+    Returns: The existing stored vectorDB instance
+    """
     return Chroma(
         persist_directory=persist_path, embedding_function=get_embedding_model()
     )

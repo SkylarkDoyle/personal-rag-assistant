@@ -8,7 +8,11 @@ load_dotenv()
 
 
 def get_chat_model():
-    """Initialize the ChatOpenAI model pointing to Openrouter"""
+    """Initialize the ChatOpenAI model pointing to Openrouter
+    
+    Returns:
+        The chat model object
+    """
     chat_model = ChatOpenAI(
         base_url=os.getenv("OPENROUTER_BASE_URL"),
         api_key=os.getenv("OPENROUTER_API_KEY"),
@@ -18,14 +22,23 @@ def get_chat_model():
 
 
 def answer_question(query, db, top_k):
-    """Retrieves related docs based on query and returns related content"""
+    """Retrieves related docs based on query and returns related content
+    
+    Args:
+        query: The user text prompt or query
+        db: The injected VectorDB
+        top_k: The number of results to be return
+
+    Returns:
+        The LLM response or content
+    """
     try:
         # This triggers an emebedding request to openrouter
         relevant_docs = db.similarity_search(query, k=top_k)
         if not relevant_docs:
             return "I couldn't find any information about that in the documents you uploaded."
-        
-        #Build context
+
+        # Build context
         context_text = ""
         for doc in relevant_docs:
             page = doc.metadata.get("page", 0) + 1
@@ -34,10 +47,7 @@ def answer_question(query, db, top_k):
         llm = get_chat_model()
         full_prompt = ChatPromptTemplate.from_messages(
             [
-                (
-                    "system",
-                    "Answer the question using the provided context. Always cite the Page Number for each piece of information you provide. If the answer is not there, say you don't know.",
-                ),
+                ("system", "Answer the question using the provided context. Always cite the Page Number for each piece of information you provide. If the answer is not there, say you don't know."),
                 ("human", "CONTEXT:\n{context}\n\nQUESTION:{question}"),
             ]
         )

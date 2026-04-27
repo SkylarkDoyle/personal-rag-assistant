@@ -5,7 +5,7 @@ import tempfile
 import streamlit as st
 from pathlib import Path
 from src.ingest import ingest_to_vector_store
-from src.brain import answer_question
+from src.rag import answer_question
 
 st.title("📄 Personal RAG Assistant")
 
@@ -67,7 +67,7 @@ for message in st.session_state.chat_history:
     with st.chat_message("assistant"):
         st.markdown(message["a"])
 
-# text box for user query - interactive chat UI
+# Text box for user query - interactive chat UI
 if query := st.chat_input(
     placeholder="Ask a question about your document", max_chars=500
 ):
